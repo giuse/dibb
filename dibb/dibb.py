@@ -123,7 +123,7 @@ class DiBB:
         assert sum(self.block_sizes) == self.ndims, \
             f"Sum of block sizes must sum up to number of dimensions " +\
             f"(tried {len(self.blocks)} blocks totaling {sum(self.blocks)} " +\
-            f"dimensions with {ndims} parameters)"
+            f"dimensions with {self.ndims} parameters)"
 
         if self.verbose and self.cfg['nblocks'] == 1:
             print(f"\nWARNING: instantiating DiBB with a single block. This is essentially the same as running the optimizer directly, while providing parallel fitness evaluation. You can pass parameter `nblocks` as a number (automatically partitioning your parameters set) or parameter `block_sizes` as an explicit list of sizes for each block.")
