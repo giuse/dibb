@@ -10,18 +10,19 @@
 
 import numpy as np
 
-class ParameterGuessing():
+
+class ParameterGuessing:
     """Parameter Guessing implementation (no need for wrapper)"""
     def __init__(self, init_mu, opts):
-        self.best = init_mu # just not to be "None"
-        self.best_fit = float('inf') # minimization as usual
+        self.best = init_mu  # just not to be "None"
+        self.best_fit = float('inf')  # minimization as usual
         self.rseed = opts.pop('rseed', None)
         self.rng = np.random.default_rng(seed=self.rseed)
         self.ndims = len(init_mu)
-        default_popsize = int(4 + 3 * np.log(self.ndims)) # CMA lower bound
+        default_popsize = int(4 + 3 * np.log(self.ndims))  # CMA lower bound
         self.popsize = opts.pop('popsize', default_popsize)
         self.sampling_range = opts.pop('range', (-1, 1))
-        self.es = self # unnecessary to distinguish wrapper from implementation
+        self.es = self  # unnecessary to distinguish wrapper from implementation
         assert not opts, f"Unrecognized option: {opts}"
 
     def stop(self):
@@ -36,7 +37,7 @@ class ParameterGuessing():
     def tell(self, population, fit_values):
         """Send the population fitness to the optimizer, and execute an update step"""
         # PG simply keeps the best so far
-        best_idx = np.argmin(fit_values) # minimization!
+        best_idx = np.argmin(fit_values)  # minimization!
         new_best_fit = fit_values[best_idx]
         if new_best_fit < self.best_fit:
             self.best_fit = new_best_fit
@@ -46,7 +47,6 @@ class ParameterGuessing():
     # @property
     # def popsize(self):
     #     return self.es.popsize
-
 
     # Debug
 

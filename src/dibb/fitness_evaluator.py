@@ -1,6 +1,8 @@
-import platform, inspect
+import inspect
+
 import numpy as np
 import ray
+
 
 @ray.remote
 class FitnessEvaluator:
@@ -45,7 +47,7 @@ class FitnessEvaluator:
         # TODO: is `np.copy()` needed? (LR: "pinned_in_memory")?
         self.split_genotype = split_genotype
 
-    def dummy(self): pass # simplifies Ray FE pool management in BlockWorker
+    def dummy(self): pass  # simplifies Ray FE pool management in BlockWorker
 
     def evaluate(self, ind):
         # Run all fitness evaluator hooks
@@ -64,8 +66,7 @@ class FitnessEvaluator:
 
         return fit
 
-
-    ## DEBUG
+    # DEBUG
     # The FE is a Ray actor, we need `ray.get()` to access its instance variables
     def _get_fit_fn(self): return self.fit_fn if hasattr(self, 'fit_fn') else None
     def _get_block_id(self): return self.block_id

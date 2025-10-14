@@ -1,5 +1,6 @@
 import ray
 
+
 @ray.remote
 class RemoteData:
     """Shared data structure on the objects store.
