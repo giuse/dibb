@@ -37,7 +37,7 @@ class BlockWorker:
         # Make sure that fitness evaluators are on the same machine as the block worker
         worker_ip = self.machine if self.machine else \
             ray.util.get_node_ip_address()
-        resources = {f'node:{worker_ip}': 1}
+        resources = {f'node:{worker_ip}': 0 if worker_ip == '127.0.0.1' else 1}  # 0 for local mode override
 
         # Spawn fitness evaluators (if nfitness_evaluators > 0)
         self.f_evaluators = []
@@ -116,8 +116,8 @@ class BlockWorker:
                 rets.append(evaluator.reset.remote(
                     fit_fn = self.fit_fn,
                     rseed = self.rseed,
-                    hooks = hooks.get('FitnessEvaluator', None)) if hooks else hooks,
-                )
+                    hooks = hooks.get('FitnessEvaluator', None) if hooks else None
+                ))
             ray.wait(rets, num_returns=len(rets))
 
         # Set the BW as running we are ready to go
@@ -264,8 +264,8 @@ class BlockWorker:
 
         # End of run
         self.comm.set.remote('running', self.block_id, val=False)
-        if verbose: print(f"Block {self.block_id} run terminated with " +\
-                          f"reasons:\n\t{reasons_for_termination}", flush=True)
+        if self.verbose: print(f"Block {self.block_id} run terminated with " +\
+                          f"reasons:\n\t{self.reasons_for_termination()}", flush=True)
 
 
     def reasons_for_termination(self):
