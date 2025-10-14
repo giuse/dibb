@@ -8,20 +8,23 @@
 #       valuable baseline especially when evaluating randomized algorithms,
 #       or to estimate the complexity of a task.
 
+import pickle
+
 import numpy as np
 
 
 class ParameterGuessing:
     """Parameter Guessing implementation (no need for wrapper)"""
+
     def __init__(self, init_mu, opts):
         self.best = init_mu  # just not to be "None"
-        self.best_fit = float('inf')  # minimization as usual
-        self.rseed = opts.pop('rseed', None)
+        self.best_fit = float("inf")  # minimization as usual
+        self.rseed = opts.pop("rseed", None)
         self.rng = np.random.default_rng(seed=self.rseed)
         self.ndims = len(init_mu)
         default_popsize = int(4 + 3 * np.log(self.ndims))  # CMA lower bound
-        self.popsize = opts.pop('popsize', default_popsize)
-        self.sampling_range = opts.pop('range', (-1, 1))
+        self.popsize = opts.pop("popsize", default_popsize)
+        self.sampling_range = opts.pop("range", (-1, 1))
         self.es = self  # unnecessary to distinguish wrapper from implementation
         assert not opts, f"Unrecognized option: {opts}"
 
@@ -54,9 +57,11 @@ class ParameterGuessing:
         return self.best
 
     def dump(self, fname):
-        with open(fname, 'wb') as fd:
+        with open(fname, "wb") as fd:
             pickle.dump(self, fd)
 
-    def load(self, fname):
-        with open(fname, 'rb') as fd:
-            self = pickle.load(fd)
+    @classmethod
+    def load(cls, fname):
+        """Load a ParameterGuessing instance from a pickle file."""
+        with open(fname, "rb") as fd:
+            return pickle.load(fd)
