@@ -1,5 +1,7 @@
 # IMPORTANT: remember to register new wrappers in `__init__.py`
 
+import pickle
+
 import numpy as np
 
 # pip install lmmmaes -- https://pypi.org/project/lmmaes
@@ -42,6 +44,8 @@ class LmmaesWrapper:
         with open(fname, "wb") as fd:
             pickle.dump(self.es, fd)
 
-    def load(self, fname):
+    @classmethod
+    def load(cls, fname):
+        """Load a ParameterGuessing instance from a pickle file."""
         with open(fname, "rb") as fd:
-            self.es = pickle.load(fd)
+            return pickle.load(fd)
