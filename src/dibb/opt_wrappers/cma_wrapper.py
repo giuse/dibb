@@ -2,6 +2,7 @@
 
 # pip install cma -- https://pypi.org/project/cma
 # Silence CMA warnings
+import pickle
 from sys import warnoptions
 
 from cma import CMAEvolutionStrategy
@@ -23,7 +24,7 @@ class CmaWrapper:
         self.log_cma = opts.pop("log_workers", False)
         self.rseed = opts.pop("rseed", None)
         if self.rseed:
-            opts["seed"] = rseed
+            opts["seed"] = self.rseed
         if not opts.get("verbose", None):
             opts["verbose"] = -9
         self.es = CMAEvolutionStrategy(self.init_mu, self.init_sigma, opts)
@@ -59,6 +60,8 @@ class CmaWrapper:
         with open(fname, "wb") as fd:
             pickle.dump(self.es, fd)
 
-    def load(self, fname):
+    @classmethod
+    def load(cls, fname):
+        """Load a ParameterGuessing instance from a pickle file."""
         with open(fname, "rb") as fd:
-            self.es = pickle.load(fd)
+            return pickle.load(fd)

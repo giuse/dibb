@@ -1,6 +1,3 @@
-import sys
-
-
 # Register names (and different spellings) for available BBO wrappers
 all_opt_names = {
     "default": ["lmmaes", "cma", "parameter_guessing"],  # customizable
@@ -22,8 +19,7 @@ def load_opt(opt_name):
                 return opt_cls
             except ImportError:
                 pass  # just try the next one
-        print("ERROR: could not find an installed/available default optimizer")
-        raise exc  # exception of the last available default option
+        raise ImportError("No available default optimizer found")
     elif opt_name in all_opt_names["cma"]:
         from dibb.opt_wrappers.cma_wrapper import CmaWrapper
 
@@ -44,7 +40,7 @@ def load_opt(opt_name):
         # Register new optimizers here (and in `all_opt_names` above)
 
     else:
-        raise ParameterError(
+        raise ValueError(
             f"Unknown optimizer: `{opt_name}` -- "
             + "Check available options in `dibb.opt_wrappers.all_opt_names`"
         )
