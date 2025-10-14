@@ -1,8 +1,12 @@
-import os, sys, platform, time, inspect
+import inspect
+import os
+import time
+
 import numpy as np
 import ray
-from dibb.fitness_evaluator import FitnessEvaluator
+
 from dibb import opt_wrappers
+from dibb.fitness_evaluator import FitnessEvaluator
 
 
 @ray.remote(resources={'DedicatedMachine': 1})
@@ -28,7 +32,7 @@ class BlockWorker:
         self.comm = comm
         self.machine = machine
         # TODO: better values for auto assign (default) and disable
-        if nfitness_evaluators is None: # `0` to disable them
+        if nfitness_evaluators is None:  # `0` to disable them
             nfitness_evaluators = len(os.sched_getaffinity(0))
         self.nfitness_evaluators = nfitness_evaluators
         self.parallel_eval = parallel_eval
@@ -56,7 +60,6 @@ class BlockWorker:
 
         # No call to `self.reset()` here because DiBB takes care of it when needed
 
-
     # Allows resetting the BW without reinstantiating (saving Ray overhead)
     def reset(self,
              # DiBB force-sets all of these parameters.
@@ -83,14 +86,14 @@ class BlockWorker:
             self.best_fn = max
             self.best_fit_so_far = float('-inf')
 
-        if self.nfitness_evaluators == 0: # evaluate fit on BWs
+        if self.nfitness_evaluators == 0:  # evaluate fit on BWs
             if type(fit_fn) is str:
                 assert not self.parallel_eval, "You cannot run complex fitnesses (such as with initialization via string) in parallel on the BW, because all fitness functions would access the same (one) instantiated resource. If this is just a quick test, simply set the DiBB option `parallel_eval=False` to enforce sequential evaluation on the BW. More likely, you'll want to switch to using the FEs instead: each FE will launch your (string-fit_fn) setup independently, hence allocating/setting up the resources for your fitness evaluation. The BW will then request fitness evaluations to a pool of FEs, reusing the resources. If this is not a complex fitness, simply pass it as a pre-initialized callable."
                 fit_fn = eval(fit_fn)
             if self.parallel_eval:
                 # parallelize fit_fn using Ray
                 this_machines_ip = ray.util.get_node_ip_address()
-                res = {f'node:{this_machines_ip}': 1} # ensure local spawn
+                res = {f'node:{this_machines_ip}': 1}  # ensure local spawn
                 fit_fn = ray.remote(fit_fn).options(resources=res).remote
 
         self.fit_fn = fit_fn
@@ -114,15 +117,14 @@ class BlockWorker:
             rets = []
             for evaluator in self.f_evaluators:
                 rets.append(evaluator.reset.remote(
-                    fit_fn = self.fit_fn,
-                    rseed = self.rseed,
-                    hooks = hooks.get('FitnessEvaluator', None) if hooks else None
+                    fit_fn=self.fit_fn,
+                    rseed=self.rseed,
+                    hooks=hooks.get('FitnessEvaluator', None) if hooks else None
                 ))
             ray.wait(rets, num_returns=len(rets))
 
         # Set the BW as running we are ready to go
         ray.get(self.comm.set.remote('running', self.block_id, val=True))
-
 
     def eval_pop_on_fes(self, population):
         # Distribute split_genotype ind to FEs
@@ -130,19 +132,19 @@ class BlockWorker:
         # Prepare a list of "busy" evaluators (better code readability)
         busy_fes = {}
         for idx, fe in enumerate(self.f_evaluators):
-            dummy = fe.dummy.remote() # does nothing
+            dummy = fe.dummy.remote()  # does nothing
             busy_fes[dummy] = fe
 
         # Evaluate all individuals
-        fitnesses = [None]*len(population)
+        fitnesses = [None] * len(population)
         for ind_idx, ind in enumerate(population):
 
             # Each individual may require multiple evaluations
-            fitnesses[ind_idx] = [None]*self.ntrials_per_ind
+            fitnesses[ind_idx] = [None] * self.ntrials_per_ind
             for ntrial in range(self.ntrials_per_ind):
                 # Obtain an available fitness estimator with wait()
-                (done_fit,*_), _ = ray.wait(list(busy_fes.keys()))
-                fe = busy_fes.pop(done_fit) # grab the actual FE
+                (done_fit, *_), _ = ray.wait(list(busy_fes.keys()))
+                fe = busy_fes.pop(done_fit)  # grab the actual FE
                 # Queue to run one fitness evaluation
                 fit = fe.evaluate.remote(ind)
 
@@ -156,7 +158,6 @@ class BlockWorker:
         # NO NEED: we call ray.get() below
         # return ray.get(fitnesses)
         return [ray.get(x) for x in fitnesses]
-
 
     def eval_pop_on_bws(self, population):
         # TODO: make sure to keep this synced to FEs' code
@@ -184,7 +185,6 @@ class BlockWorker:
 
         return fitnesses
 
-
     def eval_fit_on_pop(self, population):
         """ Return a list of fitnesses for all individuals in the
             population, evaluated in parallel (if using FEs at least).
@@ -192,7 +192,7 @@ class BlockWorker:
         # TODO: check with new auto/default settings after refactoring
         if self.nfitness_evaluators:
             fitnesses = self.eval_pop_on_fes(population)
-        else: # not using FitnessEvaluators: run on BW
+        else:  # not using FitnessEvaluators: run on BW
             fitnesses = self.eval_pop_on_bws(population)
         if self.parallel_eval: fitnesses = [ray.get(fit) for fit in fitnesses]
         # Aggregate fit for each ind (because always `ntrials_per_ind>0`)
@@ -203,7 +203,6 @@ class BlockWorker:
         self.comm.set.remote('nevals', self.block_id, val=self.nevals)
 
         return fit_vals
-
 
     # `ngens` and `nevals` are used to increment the BW run budget (e.g. resume run)
     def run(self, ngens, nevals, fit_fn):
@@ -236,7 +235,7 @@ class BlockWorker:
 
             # Obtain and evaluate population
             population = self.optimizer.ask()
-            self.split_genotype = self.remote_mean.get.remote() # same for all inds
+            self.split_genotype = self.remote_mean.get.remote()  # same for all inds
             fitnesses = self.eval_fit_on_pop(population)
 
             # Save best
@@ -264,40 +263,38 @@ class BlockWorker:
 
         # End of run
         self.comm.set.remote('running', self.block_id, val=False)
-        if self.verbose: print(f"Block {self.block_id} run terminated with " +\
+        if self.verbose: print(f"Block {self.block_id} run terminated with " +
                           f"reasons:\n\t{self.reasons_for_termination()}", flush=True)
-
 
     def reasons_for_termination(self):
         # Looks weird but ends up being more readable than a deep `if` chain
         return {
-            'remote_request' :
+            'remote_request':
                 ray.get(self.comm.get.remote('terminate')),
-            'target_fit_reached' :
-                self.stopping_conditions.get('trg_fit', False) and \
-                self.comp_fn(self.best_fit_so_far, \
-                             self.stopping_conditions['trg_fit']) and \
+            'target_fit_reached':
+                self.stopping_conditions.get('trg_fit', False) and
+                self.comp_fn(self.best_fit_so_far,
+                             self.stopping_conditions['trg_fit']) and
                 self.best_fit_so_far,
-            'out_of_gens' :
-                self.stopping_conditions.get('ngens', False) and \
+            'out_of_gens':
+                self.stopping_conditions.get('ngens', False) and
                 self.ngen >= self.stopping_conditions['ngens'],
-            'out_of_fevals' : # GLOBALLY among all BWs
-                self.stopping_conditions.get('nevals', False) and \
-                (   ray.get(self.comm.get.remote('nevals', apply_fn=sum)) +\
+            'out_of_fevals':  # GLOBALLY among all BWs
+                self.stopping_conditions.get('nevals', False) and
+                (ray.get(self.comm.get.remote('nevals', apply_fn=sum)) +
                     self.optimizer.popsize * self.ntrials_per_ind
                 ) >= self.stopping_conditions['nevals'],
         }
-
 
     def convergence_check(self):
         # If this BW's optimizer has converged, just try to sleep a bit and
         # let the other block workers catch up: this updates the remote mean,
         # which  should get out of convergence because of the moving target
-        done = self.optimizer.stop() # the ES typically provides a reason here
+        done = self.optimizer.stop()  # the ES typically provides a reason here
         if done:
             # Pause block: the *moving target* problem should allow resuming later
             if self.verbose:
-                print(f"Pausing block {self.block_id}, gen: {self.ngen}, " +\
+                print(f"Pausing block {self.block_id}, gen: {self.ngen}, " +
                       f"reason: {done}", flush=True)
 
             self.comm.set.remote('running', self.block_id, val=False)
@@ -316,8 +313,7 @@ class BlockWorker:
                 print(f"Resuming block {self.block_id}")
         return done
 
-
-    ## DEBUG
+    # DEBUG
     # The BW is a Ray actor, we need `ray.get()` to access its instance variables
     def _get_opt(self): return self.optimizer
     def _get_fitness_evaluators(self): return self.f_evaluators

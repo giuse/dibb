@@ -1,18 +1,18 @@
 # IMPORTANT: remember to register new wrappers in `__init__.py`
 
-import numpy as np
 # pip install cma -- https://pypi.org/project/cma
+# Silence CMA warnings
+from sys import warnoptions
+
 from cma import CMAEvolutionStrategy
 
 
-# Silence CMA warnings
-from sys import warnoptions
 if not warnoptions:
     from warnings import simplefilter
     simplefilter("ignore")
 
 
-class CmaWrapper():
+class CmaWrapper:
     """Wrapper to match CMA-ES to the DiBB interface """
     def __init__(self, init_mu, opts):
         self.init_mu = init_mu
@@ -28,8 +28,8 @@ class CmaWrapper():
     def stop(self):
         """Check if optimization has terminated"""
         return self.es.stop() or \
-            (self.es.sm.condition_number > 1e11 and \
-             {'condition_number' : self.es.sm.condition_number})
+            (self.es.sm.condition_number > 1e11 and
+             {'condition_number': self.es.sm.condition_number})
 
     def ask(self):
         """Retrieve a population from the optimizer"""
@@ -45,7 +45,6 @@ class CmaWrapper():
     @property
     def popsize(self):
         return self.es.popsize
-
 
     # Debug
 

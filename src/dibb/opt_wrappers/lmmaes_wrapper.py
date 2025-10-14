@@ -1,10 +1,12 @@
 # IMPORTANT: remember to register new wrappers in `__init__.py`
 
 import numpy as np
+
 # pip install lmmmaes -- https://pypi.org/project/lmmaes
 from lmmaes import Lmmaes
 
-class LmmaesWrapper():
+
+class LmmaesWrapper:
     """Wrapper to match LM-MA-ES to the DiBB interface """
     def __init__(self, init_mu, opts):
         self.init_mu = init_mu
