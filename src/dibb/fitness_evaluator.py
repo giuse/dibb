@@ -17,6 +17,11 @@ class FitnessEvaluator:
         self.block_id = block_id
         self.dibb_id = dibb_id
 
+        # Set by reset()
+        self.hooks = None
+        self.fit_fn = None
+        self.rseed = None
+
     def reset(self, fit_fn, rseed, hooks):
         self.hooks = hooks
         # Set fitness function depending on type passed

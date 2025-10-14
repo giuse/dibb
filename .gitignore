@@ -2,6 +2,9 @@
 ## Python
 *.pyc
 
+## Virtual Environments
+.venv
+
 ## Packaging
 .pypirc
 .cache
@@ -16,6 +19,9 @@ pyproject.toml
 ## Sublime
 *.sublime-project
 *.sublime-workspace
+
+## VSCode
+.vscode
 
 ## Data
 logs/
