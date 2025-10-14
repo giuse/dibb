@@ -27,7 +27,7 @@ version_tuple: VERSION_TUPLE
 commit_id: COMMIT_ID
 __commit_id__: COMMIT_ID
 
-__version__ = version = '0.29.9.dev4+g48d1db8e1'
-__version_tuple__ = version_tuple = (0, 29, 9, 'dev4', 'g48d1db8e1')
+__version__ = version = "0.29.9.dev4+g48d1db8e1"
+__version_tuple__ = version_tuple = (0, 29, 9, "dev4", "g48d1db8e1")
 
 __commit_id__ = commit_id = None

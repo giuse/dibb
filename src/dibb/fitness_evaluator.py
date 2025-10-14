@@ -6,13 +6,13 @@ import ray
 
 @ray.remote
 class FitnessEvaluator:
-    """ Runs one fitness evaluation on one individual.
+    """Runs one fitness evaluation on one individual.
 
-        Note: an "individual" is in principle only a partial genotype,
-        corresponding to the block of a BlockWorker. The full genotype
-        to pass to the fitness function is constructed based on the
-        `remote_mean`, the reference full genotype maintained across
-        blocks, which is also the distribution's mean.
+    Note: an "individual" is in principle only a partial genotype,
+    corresponding to the block of a BlockWorker. The full genotype
+    to pass to the fitness function is constructed based on the
+    `remote_mean`, the reference full genotype maintained across
+    blocks, which is also the distribution's mean.
     """
 
     def __init__(self, block_id, dibb_id):
@@ -47,7 +47,8 @@ class FitnessEvaluator:
         # TODO: is `np.copy()` needed? (LR: "pinned_in_memory")?
         self.split_genotype = split_genotype
 
-    def dummy(self): pass  # simplifies Ray FE pool management in BlockWorker
+    def dummy(self):
+        pass  # simplifies Ray FE pool management in BlockWorker
 
     def evaluate(self, ind):
         # Run all fitness evaluator hooks
@@ -58,8 +59,7 @@ class FitnessEvaluator:
         self.split_genotype[self.block_id] = np.copy(ind)
         full_ind = np.concatenate(self.split_genotype)
         # allow for `fit_fn` that can/cannot handle parameter `rseed`
-        if self.rseed is not None and \
-            'rseed' in inspect.signature(self.fit_fn).parameters:
+        if self.rseed is not None and "rseed" in inspect.signature(self.fit_fn).parameters:
             fit = self.fit_fn(full_ind, rseed=self.rseed)
         else:
             fit = self.fit_fn(full_ind)
@@ -68,6 +68,11 @@ class FitnessEvaluator:
 
     # DEBUG
     # The FE is a Ray actor, we need `ray.get()` to access its instance variables
-    def _get_fit_fn(self): return self.fit_fn if hasattr(self, 'fit_fn') else None
-    def _get_block_id(self): return self.block_id
-    def _get_dibb_id(self): return self.dibb_id
+    def _get_fit_fn(self):
+        return self.fit_fn if hasattr(self, "fit_fn") else None
+
+    def _get_block_id(self):
+        return self.block_id
+
+    def _get_dibb_id(self):
+        return self.dibb_id
