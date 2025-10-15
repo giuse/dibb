@@ -44,7 +44,8 @@ DiBB is compatible with several traditional workflows from the larger family of 
 ```python
 # Let's define a simple function to optimize:
 import numpy as np
-def sphere(coords): np.dot(coords, coords)
+def sphere(coords): 
+    return np.dot(coords, coords)
 
 # You can use the classic `fmin`, if you need
 from dibb import fmin
