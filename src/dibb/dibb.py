@@ -68,12 +68,6 @@ class DiBB:
         # `init_ind` is positional here just for compatibility
         kwargs["init_ind"] = init_ind
 
-        if kwargs.get("rseed", None) is not None:
-            raise AttributeError(
-                "Custom random seeds for reproducibility purpose are temporarily disabled because of an incompatibility issue. Please do not set them. Thank you."
-            )
-            # If you wish to help, try running this test:
-            # tests.test_dibb_local.TestDibb.test_dibb_with_rseed
 
         # Ensure no spurious parameters
         accepted_params = set(self.defaults.keys())
