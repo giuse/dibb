@@ -105,8 +105,15 @@ You can find the complete list of accepted parameters, their descriptions and de
 First you will need to install the requirements (besides DiBB of course): 1. an optimizer, 2. a neural network and 3. a RL control environment.
 
 ```bash
-pip install "dibb[cma] tinynet gym[classic_control]"
+pip install "dibb[cma] tinynet gymnasium[classic_control]"
 ```
+
+Or you can also just do:
+
+```bash
+pip install "dibb[neuroevolution-example]"
+```
+
 _(the quotes are here to escape the square parenthesis for `zsh`, which is currently the default shell on Mac)_
 
 Then copy+paste the example below to a `.py` file and run it.
@@ -114,12 +121,11 @@ It should not take long, even on your local machine -- or you can launch a clust
 
 ```python
 # INSTALL REQUIREMENTS FIRST: dibb (with optimizer), neural network, RL environment:
-# $ pip install "dibb[cma] tinynet gym[classic_control]"
+# $ pip install "dibb[cma] tinynet gymnasium[classic_control]"
 
 import numpy as np
-import ray
 import tinynet  # https://github.com/giuse/tinynet/
-import gym      # https://www.gymlibrary.ml/environments/classic_control/
+import gymnasium as gym
 import warnings # silence some gym warnings
 warnings.filterwarnings(action='ignore', category=UserWarning, module='gym')
 from dibb import DiBB
@@ -127,21 +133,31 @@ from dibb import DiBB
 # Set up the environment and network
 env = gym.make("CartPole-v1")
 nactions = env.action_space.n
-ninputs = env.reset().size
+obs, info = env.reset()
+ninputs = obs.size
 # Just 2 neurons (for the Cartpole only has 2 actions: left and right)
 # with linear activation `f(x)=x` are already enough
 net = tinynet.FFNN([ninputs, nactions], act_fn=lambda x: x)
 
 # The fitness function accumulates the episodic reward (basic gym gameplay)
 def play_gym(ind, render=False):
-    obs = env.reset(seed=1) # fix random seed: faster training but less generalization
+    reset_result = env.reset(seed=1)
+    # Handle both old and new gymnasium API
+    if isinstance(reset_result, tuple):
+        obs, info = reset_result
+    else:
+        obs = reset_result
+    
     net.set_weights(ind) # set the weights into the network
     score = 0
     done = False
     while not done:
-        if render: env.render() # you can watch it play!
+        if render: 
+            env.render() # you can watch it play!
         action = net.activate(obs).argmax() # pick action of neuron with highest act
-        obs, rew, done, info = env.step(action)
+        obs, rew, terminated, truncated, info = env.step(action)
+        done = terminated or truncated  # Episode ended (task completed, failed, or external constraints)?
+        
         # With NE we ignore the availability of per-action reward (it's rarely
         # available in nature anyway), and just accumulate it over the episode
         score += rew
@@ -154,7 +170,7 @@ dibb_config = {
     'fit_fn' : play_gym,
     'minim_task' : False, # IMPORTANT: in this task we want to _maximize_ the score!
     'ndims' : net.nweights,
-    'nblocks' : net.noutputs, # Let's use a block for each output neuron (2 here)
+    'nblocks' : int(net.noutputs), # Let's use a block for each output neuron (2 here)
     'optimizer' : 'default', # CMA or LMMAES if installed, else Parameter Guessing
     # 'optimizer_options' : {'popsize' : 50} # Ray manages parallel fitness evals
 }
@@ -163,11 +179,13 @@ dibb = DiBB(**dibb_config).run(ngens=15) # Cartpole is not a challenge for DPS/N
 ###################################################
 
 # Watch the best individual play!
+env = gym.make("CartPole-v1", render_mode="human") # use render mode (not supported during training due to serialization issues)
 best_fit = play_gym(dibb.best_ind, render=True)
 print("Best fitness:", best_fit)
 
 # You can even resume the run for a few more generations if needed:
 # print("Resume training for 15 more generations")
+# env = gym.make("CartPole-v1") # back to normal mode
 # dibb.run(ngens=15)
 # print("Best fitness:", play_gym(dibb.best_ind, render=True))
 
