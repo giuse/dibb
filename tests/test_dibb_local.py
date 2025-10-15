@@ -119,7 +119,7 @@ class TestDibb(unittest.TestCase):
             # dictionary of stopping conditions
             "stopping_conditions": {"nevals": 1e10},  # ngens should hit first
             # fix the random seed for reproducibility
-            # 'rseed' : self.rseed, # CURRENTLY NOT WORKING see test below
+            "rseed": self.rseed,
             # Options for launching Ray from DiBB (only on local machine)
             "ray_config": {
                 "logging_level": 20,  # INFO=20, WARNING=30, ERROR=40
@@ -135,8 +135,7 @@ class TestDibb(unittest.TestCase):
         dibb.run(self.ngens)  # = dibb.optimize(ngens=self.ngens)
         self.convergence_check(dibb)
 
-    # @ignore_resource_warnings
-    @unittest.skip("Problem with numpy random generation!")
+    @ignore_resource_warnings
     def test_dibb_with_rseed(self):
         def rfit(ind, rseed=None):
             rng = np.random.default_rng(seed=rseed)

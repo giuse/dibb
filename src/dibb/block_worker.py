@@ -105,9 +105,13 @@ class BlockWorker:
         self.stopping_conditions = stopping_conditions or {}
         self.ngen = 0
         self.nevals = 0
+
         # Instantiate optimizer
         initial_mean = ray.get(self.remote_mean.get.remote(self.block_id))
         opt_class = opt_wrappers.load_opt(optimizer)
+        if self.rseed:
+            # Inject global random seed if it was set. Alternatively, set it in `optimizer_options`.
+            optimizer_options.update({"rseed": self.rseed})
         self.optimizer = opt_class(initial_mean, optimizer_options)
 
         # Configure fitness evaluators
