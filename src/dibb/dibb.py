@@ -133,6 +133,11 @@ class DiBB:
         assert callable(self.cfg["fit_aggregator"])  # no need for remote eval here
         self.fit_aggregator = self.cfg["fit_aggregator"]
         self.parallel_eval = self.cfg["parallel_eval"]
+
+        if self.parallel_eval and self.nfes > 0:
+            print("INFO: Deactivating parallel evaluation because number of FEs > 0")
+            self.parallel_eval = False
+
         # If a Ray instance is already initialized, use it (run on cluster)
         # Else, initialize Ray for a local run, with config from `defaults`
         if ray.is_initialized():
