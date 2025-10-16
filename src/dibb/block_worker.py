@@ -187,6 +187,9 @@ class BlockWorker:
                 this_ind_fit.append(fit)
             fitnesses.append(this_ind_fit)
 
+        if self.parallel_eval:
+            fitnesses = [ray.get(fit) for fit in fitnesses]
+
         return fitnesses
 
     def eval_fit_on_pop(self, population):
@@ -198,8 +201,6 @@ class BlockWorker:
             fitnesses = self.eval_pop_on_fes(population)
         else:  # not using FitnessEvaluators: run on BW
             fitnesses = self.eval_pop_on_bws(population)
-        if self.parallel_eval:
-            fitnesses = [ray.get(fit) for fit in fitnesses]
         # Aggregate fit for each ind (because always `ntrials_per_ind>0`)
         fit_vals = [self.fit_aggregator(fit_lst) for fit_lst in fitnesses]
         # Keep track of the number of fitness evaluations
