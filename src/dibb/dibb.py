@@ -68,7 +68,6 @@ class DiBB:
         # `init_ind` is positional here just for compatibility
         kwargs["init_ind"] = init_ind
 
-
         # Ensure no spurious parameters
         accepted_params = set(self.defaults.keys())
         received_params = set(kwargs.keys())

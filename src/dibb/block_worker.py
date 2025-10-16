@@ -284,8 +284,7 @@ class BlockWorker:
             and self.best_fit_so_far,
             "out_of_gens": self.stopping_conditions.get("ngens", False)
             and self.ngen >= self.stopping_conditions["ngens"],
-            "out_of_fevals":  # GLOBALLY among all BWs
-            self.stopping_conditions.get("nevals", False)
+            "out_of_fevals": self.stopping_conditions.get("nevals", False)  # GLOBALLY among all BWs
             and (
                 ray.get(self.comm.get.remote("nevals", apply_fn=sum))
                 + self.optimizer.popsize * self.ntrials_per_ind
