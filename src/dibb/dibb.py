@@ -136,10 +136,22 @@ class DiBB:
         # If a Ray instance is already initialized, use it (run on cluster)
         # Else, initialize Ray for a local run, with config from `defaults`
         if ray.is_initialized():
-            self.available_machines = [node["NodeManagerAddress"] for node in ray.nodes()]
-            assert len(self.available_machines) >= self.nblocks
-            if self.verbose:
-                print("Running on cluster with machines:", self.available_machines)
+            ip_addresses = [node["NodeManagerAddress"] for node in ray.nodes()]
+            if len(ip_addresses) == 1:
+                # Local mode
+                assert ip_addresses[0] == "127.0.0.1", (
+                    "Unexpected error: Running on a single machine which is not 127.0.0.1"
+                )
+                self.available_machines = None
+                if self.verbose:
+                    print(
+                        "WARNING: Running DiBB locally (no cluster) but with pre-initialized Ray. Make sure that the resources in `ray_config` are set appropriately."
+                    )
+            else:
+                self.available_machines = ip_addresses
+                assert len(self.available_machines) >= self.nblocks
+                if self.verbose:
+                    print("Running on cluster with machines:", self.available_machines)
         else:
             self.available_machines = None
             if self.verbose:
