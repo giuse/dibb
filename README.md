@@ -44,7 +44,7 @@ DiBB is compatible with several traditional workflows from the larger family of 
 ```python
 # Let's define a simple function to optimize:
 import numpy as np
-def sphere(coords): 
+def sphere(coords):
     return np.dot(coords, coords)
 
 # You can use the classic `fmin`, if you need
@@ -147,17 +147,17 @@ def play_gym(ind, render=False):
         obs, info = reset_result
     else:
         obs = reset_result
-    
+
     net.set_weights(ind) # set the weights into the network
     score = 0
     done = False
     while not done:
-        if render: 
+        if render:
             env.render() # you can watch it play!
         action = net.activate(obs).argmax() # pick action of neuron with highest act
         obs, rew, terminated, truncated, info = env.step(action)
         done = terminated or truncated  # Episode ended (task completed, failed, or external constraints)?
-        
+
         # With NE we ignore the availability of per-action reward (it's rarely
         # available in nature anyway), and just accumulate it over the episode
         score += rew
