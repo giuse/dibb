@@ -70,7 +70,7 @@ class TestDibb(unittest.TestCase):
 
     @ignore_resource_warnings
     def test_dibb_fmin(self):
-        best_ind, dibb = fmin(self.fit_fn, self.fit_fn.init_ind)
+        best_ind, dibb = fmin(self.fit_fn, self.fit_fn.init_ind, ngens=200)
         self.convergence_check(dibb)
 
     @ignore_resource_warnings
