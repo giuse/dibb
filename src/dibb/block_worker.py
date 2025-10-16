@@ -7,6 +7,7 @@ import ray
 
 from dibb import opt_wrappers
 from dibb.fitness_evaluator import FitnessEvaluator
+from dibb.utils import make_ray_remote
 
 
 @ray.remote(resources={"DedicatedMachine": 1})
@@ -93,7 +94,7 @@ class BlockWorker:
                 # parallelize fit_fn using Ray
                 this_machines_ip = ray.util.get_node_ip_address()
                 res = {f"node:{this_machines_ip}": 1}  # ensure local spawn
-                fit_fn = ray.remote(fit_fn).options(resources=res).remote
+                fit_fn = make_ray_remote(fit_fn).options(resources=res).remote
 
         self.fit_fn = fit_fn
         self.ntrials_per_ind = ntrials_per_ind
