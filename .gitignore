@@ -14,7 +14,6 @@ dist
 *.log
 *.patch
 *.diff
-pyproject.toml
 
 ## Sublime
 *.sublime-project

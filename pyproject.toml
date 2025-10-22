@@ -1,0 +1,91 @@
+[build-system]
+requires = ["hatchling>=1.25", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dibb"
+dynamic = ["version"]
+description = "Distributed Black Box Optimization Framework"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+    { name = "Giuseppe Cuccu", email = "giuseppe.cuccu@gmail.com" },
+    { name = "Luca Rolshoven", email = "luca@rolshoven.io" },
+]
+keywords = ["black-box optimization", "distributed computation"]
+urls = { "Homepage" = "https://github.com/giuse/dibb" }
+
+dependencies = [
+    "numpy",
+    "ray[default]",
+]
+
+[project.optional-dependencies]
+lmmaes = ["lmmaes"]
+cma = ["cma"]
+all = ["lmmaes", "cma"]
+quality = ["ruff>=0.14.0", "pre-commit>=4.3.0"]
+tests = ["pytest>=7.4.0", "deepdiff", "pip>=25.2"]
+dev = ["dibb[quality,tests]"]
+neuroevolution-example = [
+  "dibb[cma]",
+  "tinynet",
+  "gymnasium[classic_control]",
+]
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.build.hooks.vcs]
+version-file = "src/dibb/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dibb"]
+include = [
+    "README.md",
+    "LICENSE.txt",
+    "ray_cluster_config.yaml",
+]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "README.md",
+    "LICENSE.txt",
+    "ray_cluster_config.yaml",
+]
+
+[tool.uv]
+package = true
+dev-dependencies = [
+    "ptpython",
+    "brutelogger",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "W"]
+ignore = ["E501"]
+preview = true
+
+[tool.ruff.lint.isort]
+known-first-party = ["dibb"]
+lines-after-imports = 2
+
+[tool.ruff.lint.per-file-ignores]
+"src/dibb/_version.py" = ["UP007"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
