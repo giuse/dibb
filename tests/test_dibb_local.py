@@ -142,7 +142,10 @@ class TestDibb(unittest.TestCase):
             guess = rng.uniform(-1, 1)
             return guess
 
-        self.assertEqual(rfit(1, rseed=self.rseed), rfit(2, rseed=self.rseed))
+        self.assertEqual(
+            rfit(1, rseed=self.rseed),
+            rfit(2, rseed=self.rseed),
+        )
 
         init_cfg = {
             'nblocks': self.nblocks,

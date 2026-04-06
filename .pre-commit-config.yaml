@@ -9,6 +9,8 @@ repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.14.0
     hooks:
+      # Lint only; fixes are applied manually to keep commits predictable
       - id: ruff
-        args: ['--fix']
+      # Run manually to avoid unwanted formatting changes
       - id: ruff-format
+        stages: [manual]
