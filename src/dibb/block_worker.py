@@ -10,7 +10,7 @@ from dibb.fitness_evaluator import FitnessEvaluator
 from dibb.utils import make_ray_remote
 
 
-@ray.remote(resources={"DedicatedMachine": 1})
+@ray.remote(resources={'DedicatedMachine': 1})
 class BlockWorker:
     """Worker to run the optimization on a single block"""
 
@@ -41,14 +41,14 @@ class BlockWorker:
         # Make sure that fitness evaluators are on the same machine as the block worker
         worker_ip = self.machine if self.machine else ray.util.get_node_ip_address()
         resources = {
-            f"node:{worker_ip}": 0 if worker_ip == "127.0.0.1" else 1
+            f'node:{worker_ip}': 0 if worker_ip == '127.0.0.1' else 1
         }  # 0 for local mode override
 
         # Spawn fitness evaluators (if nfitness_evaluators > 0)
         self.f_evaluators = []
         for i in range(self.nfitness_evaluators):
             # Instantiate FitnessEvaluators on the same node and give them a meaningful name
-            name = f"dibb_{self.dibb_id}_block_{self.block_id:03}_fitness_evaluator_{i:03}"
+            name = f'dibb_{self.dibb_id}_block_{self.block_id:03}_fitness_evaluator_{i:03}'
             self.f_evaluators.append(
                 FitnessEvaluator.options(name=name, resources=resources, num_cpus=0.1).remote(
                     block_id=self.block_id, dibb_id=self.dibb_id
@@ -78,11 +78,11 @@ class BlockWorker:
         if self.minim_task:
             self.comp_fn = np.less
             self.best_fn = min
-            self.best_fit_so_far = float("inf")
+            self.best_fit_so_far = float('inf')
         else:
             self.comp_fn = np.greater
             self.best_fn = max
-            self.best_fit_so_far = float("-inf")
+            self.best_fit_so_far = float('-inf')
 
         if self.nfitness_evaluators == 0:  # evaluate fit on BWs
             if type(fit_fn) is str:
@@ -93,14 +93,14 @@ class BlockWorker:
             if self.parallel_eval:
                 # parallelize fit_fn using Ray
                 this_machines_ip = ray.util.get_node_ip_address()
-                res = {f"node:{this_machines_ip}": 1}  # ensure local spawn
+                res = {f'node:{this_machines_ip}': 1}  # ensure local spawn
                 fit_fn = make_ray_remote(fit_fn).options(resources=res).remote
 
         self.fit_fn = fit_fn
         self.ntrials_per_ind = ntrials_per_ind
         self.fit_aggregator = fit_aggregator
         self.rseed = rseed
-        self.hooks = hooks.get("BlockWorker", None) if hooks else hooks
+        self.hooks = hooks.get('BlockWorker', None) if hooks else hooks
         self.verbose = verbose
         # Track execution for stopping criteria
         self.stopping_conditions = stopping_conditions or {}
@@ -112,7 +112,7 @@ class BlockWorker:
         opt_class = opt_wrappers.load_opt(optimizer)
         if self.rseed:
             # Inject global random seed if it was set. Alternatively, set it in `optimizer_options`.
-            optimizer_options.update({"rseed": self.rseed})
+            optimizer_options.update({'rseed': self.rseed})
         self.optimizer = opt_class(initial_mean, optimizer_options)
 
         # Configure fitness evaluators
@@ -124,13 +124,13 @@ class BlockWorker:
                     evaluator.reset.remote(
                         fit_fn=self.fit_fn,
                         rseed=self.rseed,
-                        hooks=hooks.get("FitnessEvaluator", None) if hooks else None,
+                        hooks=hooks.get('FitnessEvaluator', None) if hooks else None,
                     )
                 )
             ray.wait(rets, num_returns=len(rets))
 
         # Set the BW as running we are ready to go
-        ray.get(self.comm.set.remote("running", self.block_id, val=True))
+        ray.get(self.comm.set.remote('running', self.block_id, val=True))
 
     def eval_pop_on_fes(self, population):
         # Distribute split_genotype ind to FEs
@@ -180,7 +180,7 @@ class BlockWorker:
         for full_ind in full_inds:
             this_ind_fit = []
             for neval in range(self.ntrials_per_ind):
-                if self.rseed is not None and "rseed" in inspect.signature(self.fit_fn).parameters:
+                if self.rseed is not None and 'rseed' in inspect.signature(self.fit_fn).parameters:
                     fit = self.fit_fn(full_ind, rseed=self.rseed)
                 else:
                     fit = self.fit_fn(full_ind)
@@ -206,7 +206,7 @@ class BlockWorker:
         # Keep track of the number of fitness evaluations
         # TODO: these should actually be reserved at `reasons_for_termination`
         self.nevals += len(fit_vals) * self.ntrials_per_ind
-        self.comm.set.remote("nevals", self.block_id, val=self.nevals)
+        self.comm.set.remote('nevals', self.block_id, val=self.nevals)
 
         return fit_vals
 
@@ -214,9 +214,9 @@ class BlockWorker:
     def run(self, ngens, nevals, fit_fn):
         """Main BW run"""
         if ngens:
-            self.stopping_conditions["ngens"] = self.stopping_conditions.get("ngens", 0) + ngens
+            self.stopping_conditions['ngens'] = self.stopping_conditions.get('ngens', 0) + ngens
         if nevals:
-            self.stopping_conditions["nevals"] = self.stopping_conditions.get("nevals", 0) + nevals
+            self.stopping_conditions['nevals'] = self.stopping_conditions.get('nevals', 0) + nevals
         if fit_fn:
             if type(fit_fn) is str:
                 self.fit_fn = eval(fit_fn)
@@ -229,7 +229,7 @@ class BlockWorker:
             term_reasons = self.reasons_for_termination()
             if any(term_reasons.values()):
                 # Add possible optimizer reasons
-                term_reasons["opt_stop"] = self.convergence_check()
+                term_reasons['opt_stop'] = self.convergence_check()
                 break
 
             # Run all block worker hooks
@@ -243,7 +243,7 @@ class BlockWorker:
             fitnesses = self.eval_fit_on_pop(population)
 
             # Save best
-            self.best_fit_so_far = ray.get(self.comm.get.remote("best", "fit"))
+            self.best_fit_so_far = ray.get(self.comm.get.remote('best', 'fit'))
             this_gens_best_fit = self.best_fn(fitnesses)
             if self.comp_fn(this_gens_best_fit, self.best_fit_so_far):
                 # NOTE: not a copy, but we overwrite it next gen anyway
@@ -252,8 +252,8 @@ class BlockWorker:
                 full_ind[self.block_id] = local_best
                 best_ind = np.concatenate(full_ind)
                 # Set new best on communications dict
-                self.comm.set.remote("best", "fit", val=this_gens_best_fit)
-                self.comm.set.remote("best", "ind", val=best_ind)
+                self.comm.set.remote('best', 'fit', val=this_gens_best_fit)
+                self.comm.set.remote('best', 'ind', val=best_ind)
 
             # Run the optimizer's update step (it's local, no `wait()` needed)
             # NEGATING FITNESSES: always expect ES to min., we handle max. ourselves
@@ -262,12 +262,12 @@ class BlockWorker:
             self.optimizer.tell(population, fitnesses)
             # Increase number of (executed) generations
             self.ngen += 1
-            self.comm.set.remote("ngens", self.block_id, val=self.ngen)
+            self.comm.set.remote('ngens', self.block_id, val=self.ngen)
             # Propagate the update to the remote_mean
             self.remote_mean.set.remote(self.block_id, val=self.optimizer.mean())
 
         # End of run
-        self.comm.set.remote("running", self.block_id, val=False)
+        self.comm.set.remote('running', self.block_id, val=False)
         if self.verbose:
             print(
                 f"Block {self.block_id} run terminated with "
@@ -278,18 +278,18 @@ class BlockWorker:
     def reasons_for_termination(self):
         # Looks weird but ends up being more readable than a deep `if` chain
         return {
-            "remote_request": ray.get(self.comm.get.remote("terminate")),
-            "target_fit_reached": self.stopping_conditions.get("trg_fit", False)
-            and self.comp_fn(self.best_fit_so_far, self.stopping_conditions["trg_fit"])
+            'remote_request': ray.get(self.comm.get.remote('terminate')),
+            'target_fit_reached': self.stopping_conditions.get('trg_fit', False)
+            and self.comp_fn(self.best_fit_so_far, self.stopping_conditions['trg_fit'])
             and self.best_fit_so_far,
-            "out_of_gens": self.stopping_conditions.get("ngens", False)
-            and self.ngen >= self.stopping_conditions["ngens"],
-            "out_of_fevals": self.stopping_conditions.get("nevals", False)  # GLOBALLY among all BWs
+            'out_of_gens': self.stopping_conditions.get('ngens', False)
+            and self.ngen >= self.stopping_conditions['ngens'],
+            'out_of_fevals': self.stopping_conditions.get('nevals', False)  # GLOBALLY among all BWs
             and (
-                ray.get(self.comm.get.remote("nevals", apply_fn=sum))
+                ray.get(self.comm.get.remote('nevals', apply_fn=sum))
                 + self.optimizer.popsize * self.ntrials_per_ind
             )
-            >= self.stopping_conditions["nevals"],
+            >= self.stopping_conditions['nevals'],
         }
 
     def convergence_check(self):
@@ -305,22 +305,22 @@ class BlockWorker:
                     flush=True,
                 )
 
-            self.comm.set.remote("running", self.block_id, val=False)
+            self.comm.set.remote('running', self.block_id, val=False)
             sleep_time = 5  # TODO (self)configurable sleep time
             check_delay = 0.1  # Prevents BlockWorker to still sleep after `reset`
             t0 = t1 = time.time()
             while t0 - t1 < sleep_time:
-                if ray.get(self.comm.get.remote("terminate")):
+                if ray.get(self.comm.get.remote('terminate')):
                     # run is terminating, no reason for waiting any longer
                     return done
                 time.sleep(check_delay)
                 t1 = time.time()
-            self.comm.set.remote("running", self.block_id, val=True)
+            self.comm.set.remote('running', self.block_id, val=True)
 
             if self.verbose:
                 print(f"Resuming block {self.block_id}")
         return done
-    
+
     def __repr__(self):
         """Customized prefix for Ray actor logs"""
         return f"BlockWorker [block_id={self.block_id}]"

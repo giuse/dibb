@@ -4,7 +4,7 @@ import inspect
 # BEWARE: this is NOT A COMPLETE INTERFACE,
 # but still helpful to catch a majority of bugs
 
-print("\n\n\t DUMMY RAY LOADED \n\n")
+print('\n\n\t DUMMY RAY LOADED \n\n')
 
 
 def init(*args, **kwargs):
@@ -20,7 +20,7 @@ def get(arg):
 
 
 def nodes():
-    return {"NodeManagerHostname": "localhost"}
+    return {'NodeManagerHostname': 'localhost'}
 
 
 class DummyFunction:

@@ -20,19 +20,19 @@ class CmaWrapper:
     def __init__(self, init_mu, opts):
         self.init_mu = init_mu
         self.ndims = len(init_mu)
-        self.init_sigma = opts.pop("init_sigma", 0.5)
-        self.log_cma = opts.pop("log_workers", False)
-        self.rseed = opts.pop("rseed", None)
+        self.init_sigma = opts.pop('init_sigma', 0.5)
+        self.log_cma = opts.pop('log_workers', False)
+        self.rseed = opts.pop('rseed', None)
         if self.rseed:
-            opts["seed"] = self.rseed
-        if not opts.get("verbose", None):
-            opts["verbose"] = -9
+            opts['seed'] = self.rseed
+        if not opts.get('verbose', None):
+            opts['verbose'] = -9
         self.es = CMAEvolutionStrategy(self.init_mu, self.init_sigma, opts)
 
     def stop(self):
         """Check if optimization has terminated"""
         return self.es.stop() or (
-            self.es.sm.condition_number > 1e11 and {"condition_number": self.es.sm.condition_number}
+            self.es.sm.condition_number > 1e11 and {'condition_number': self.es.sm.condition_number}
         )
 
     def ask(self):
@@ -57,11 +57,11 @@ class CmaWrapper:
         return self.es.mean
 
     def dump(self, fname):
-        with open(fname, "wb") as fd:
+        with open(fname, 'wb') as fd:
             pickle.dump(self.es, fd)
 
     @classmethod
     def load(cls, fname):
         """Load a ParameterGuessing instance from a pickle file."""
-        with open(fname, "rb") as fd:
+        with open(fname, 'rb') as fd:
             return pickle.load(fd)

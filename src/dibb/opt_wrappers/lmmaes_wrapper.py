@@ -14,8 +14,8 @@ class LmmaesWrapper:
     def __init__(self, init_mu, opts):
         self.init_mu = init_mu
         self.ndims = len(init_mu)
-        self.init_sigma = opts.pop("init_sigma", 0.5)
-        self.popsize = opts.pop("popsize", None)
+        self.init_sigma = opts.pop('init_sigma', 0.5)
+        self.popsize = opts.pop('popsize', None)
         # TODO: grab verbose from DiBB and make compatible with CMA
         self.es = Lmmaes(x=self.init_mu, sigma=self.init_sigma, popsize=self.popsize, verbose=False)
 
@@ -32,7 +32,7 @@ class LmmaesWrapper:
     def tell(self, population, fit_values):
         """Send the population fitness to the optimizer, and execute an update step"""
         # TODO: move to ask/tell interface on lmmaes?
-        assert np.array_equal(population, self.es.population), "Lost sync between ask and tell!"
+        assert np.array_equal(population, self.es.population), 'Lost sync between ask and tell!'
         self.es.tell(fit_values)
 
     # Debug
@@ -41,11 +41,11 @@ class LmmaesWrapper:
         return self.es.x
 
     def dump(self, fname):
-        with open(fname, "wb") as fd:
+        with open(fname, 'wb') as fd:
             pickle.dump(self.es, fd)
 
     @classmethod
     def load(cls, fname):
         """Load a ParameterGuessing instance from a pickle file."""
-        with open(fname, "rb") as fd:
+        with open(fname, 'rb') as fd:
             return pickle.load(fd)

@@ -59,7 +59,7 @@ class FitnessEvaluator:
         self.split_genotype[self.block_id] = np.copy(ind)
         full_ind = np.concatenate(self.split_genotype)
         # allow for `fit_fn` that can/cannot handle parameter `rseed`
-        if self.rseed is not None and "rseed" in inspect.signature(self.fit_fn).parameters:
+        if self.rseed is not None and 'rseed' in inspect.signature(self.fit_fn).parameters:
             fit = self.fit_fn(full_ind, rseed=self.rseed)
         else:
             fit = self.fit_fn(full_ind)
@@ -69,7 +69,7 @@ class FitnessEvaluator:
     # DEBUG
     # The FE is a Ray actor, we need `ray.get()` to access its instance variables
     def _get_fit_fn(self):
-        return self.fit_fn if hasattr(self, "fit_fn") else None
+        return self.fit_fn if hasattr(self, 'fit_fn') else None
 
     def _get_block_id(self):
         return self.block_id

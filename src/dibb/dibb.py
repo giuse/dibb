@@ -18,55 +18,55 @@ class DiBB:
     # Accepted parameters and their default values
     defaults = {
         # initial candidate solution (flattened)
-        "init_ind": None,  # defaults to `np.array([0]*ndims`
+        'init_ind': None,  # defaults to `np.array([0]*ndims`
         # problem dimensions (alternative to init_ind)
-        "ndims": None,  # defaults to `len(init_ind)`
+        'ndims': None,  # defaults to `len(init_ind)`
         # number of blocks in which to split the computation
-        "nblocks": None,  # defaults to `len(block_sizes)`
+        'nblocks': None,  # defaults to `len(block_sizes)`
         # explicit list of sizes for each block
-        "block_sizes": None,  # defaults to ~ `ndims/nblocks`
+        'block_sizes': None,  # defaults to ~ `ndims/nblocks`
         # fitness function: either callable or string to eval()
-        "fit_fn": None,  # if none, it will be expected by `optimize`
+        'fit_fn': None,  # if none, it will be expected by `optimize`
         # optimizer for the blocks, as string
-        "optimizer": "default",  # see `dibb/opt_wrappers/__init__.py` for options
+        'optimizer': 'default',  # see `dibb/opt_wrappers/__init__.py` for options
         # options to pass raw to the constructor of the optimizer
-        "optimizer_options": {},  # will be passed splatted `**optimizer_options`
+        'optimizer_options': {},  # will be passed splatted `**optimizer_options`
         # whether it is a minimization task (otherwise maximization)
-        "minim_task": True,  # we expect all `optimizer`s to minimize by default
+        'minim_task': True,  # we expect all `optimizer`s to minimize by default
         # number of fitness evaluators to spawn per block
-        "nfitness_evaluators": 0,  # `None` for auto (ncpus), 0 to disable
+        'nfitness_evaluators': 0,  # `None` for auto (ncpus), 0 to disable
         # number of fitness evaluations per ind
-        "ntrials_per_ind": 1,  # use more for non-deterministic fitnesses
+        'ntrials_per_ind': 1,  # use more for non-deterministic fitnesses
         # callable to aggregate the fitnesses from multiple trials (max, min, etc.)
-        "fit_aggregator": np.mean,  # only meaningful for `ntrials_per_ind > 1`
+        'fit_aggregator': np.mean,  # only meaningful for `ntrials_per_ind > 1`
         # Whether the evaluation on the BWs should be parallel (vs sequential)
-        "parallel_eval": True,  # only used if `nfitness_evaluators==0`
+        'parallel_eval': True,  # only used if `nfitness_evaluators==0`
         # verbosity
-        "verbose": True,  # will be a numerical level in the future
+        'verbose': True,  # will be a numerical level in the future
         # interval to print run info
-        "print_interval": 1,  # in seconds, 0 or None to disable
+        'print_interval': 1,  # in seconds, 0 or None to disable
         # callable to print run info (the DiBB instance is passed as param)
-        "print_fn": lambda dibb: print(dibb.best_fit),  # run every `print_interval`
+        'print_fn': lambda dibb: print(dibb.best_fit),  # run every `print_interval`
         # hooks allow injecting custom code to be executed by DiBB actors
-        "hooks": None,  # {'BlockWorker' : None, 'FitnessEvaluator' : None},
+        'hooks': None,  # {'BlockWorker' : None, 'FitnessEvaluator' : None},
         # dictionary of stopping conditions
-        "stopping_conditions": None,  # {'ngens' : 10, 'nevals' : 50, 'trg_fit' : 0.1}
+        'stopping_conditions': None,  # {'ngens' : 10, 'nevals' : 50, 'trg_fit' : 0.1}
         # fix the random seed for reproducibility
-        "rseed": None,  # none for auto
+        'rseed': None,  # none for auto
         # Options for launching Ray locally, from DiBB (no distribution)
         # These are only used if no Ray cluster is found
-        "ray_config": {
-            "logging_level": 40,  # INFO=20, WARNING=30, ERROR=40
-            "resources": {
+        'ray_config': {
+            'logging_level': 40,  # INFO=20, WARNING=30, ERROR=40
+            'resources': {
                 # (Reserving one CPU) https://stackoverflow.com/a/55423170
-                "DedicatedMachine": cpu_count() - 1
+                'DedicatedMachine': cpu_count() - 1
             },
         },
     }
 
     def __init__(self, init_ind=None, **kwargs):
         # `init_ind` is positional here just for compatibility
-        kwargs["init_ind"] = init_ind
+        kwargs['init_ind'] = init_ind
 
         # Ensure no spurious parameters
         accepted_params = set(self.defaults.keys())
@@ -79,41 +79,41 @@ class DiBB:
         self.cfg = dict(self.defaults, **kwargs)
 
         # Verbosity parameters
-        self.verbose = self.cfg["verbose"]
-        self.print_interval = self.cfg["print_interval"]
-        self.print_fn = self.cfg["print_fn"]
+        self.verbose = self.cfg['verbose']
+        self.print_interval = self.cfg['print_interval']
+        self.print_fn = self.cfg['print_fn']
         if self.print_fn is not None:
             assert callable(self.print_fn), "Please provide a callable `print_fn`"
             self.print_fn = self.print_fn
 
         # Set up number of dimensions for initial candidate solution
-        assert (self.cfg["init_ind"] is None) ^ (self.cfg["ndims"] is None), (
-            "ERROR: pass either `init_ind` or `ndims`"
+        assert (self.cfg['init_ind'] is None) ^ (self.cfg['ndims'] is None), (
+            'ERROR: pass either `init_ind` or `ndims`'
         )
-        if self.cfg["ndims"]:
-            self.ndims = self.cfg["ndims"]
+        if self.cfg['ndims']:
+            self.ndims = self.cfg['ndims']
             # NOTE: actual assignment of candidate solution is in reset
-            self.cfg["init_ind"] = np.zeros(self.ndims)
+            self.cfg['init_ind'] = np.zeros(self.ndims)
         else:
-            self.ndims = len(self.cfg["init_ind"])
+            self.ndims = len(self.cfg['init_ind'])
 
         # Set up blocks
-        assert not (self.cfg["block_sizes"] and self.cfg["nblocks"]), (
-            "ERROR: pass either `block_sizes` (explicit list) or `nblocks`"
+        assert not (self.cfg['block_sizes'] and self.cfg['nblocks']), (
+            'ERROR: pass either `block_sizes` (explicit list) or `nblocks`'
         )
 
-        if self.cfg["block_sizes"] is None and self.cfg["nblocks"] is None:
-            self.cfg["nblocks"] = 1  # default to 1 block if neither is passed
+        if self.cfg['block_sizes'] is None and self.cfg['nblocks'] is None:
+            self.cfg['nblocks'] = 1  # default to 1 block if neither is passed
 
-        if self.cfg["block_sizes"]:
-            assert type(self.cfg["block_sizes"]) is list and all(
-                type(bs) is int for bs in self.cfg["block_sizes"]
+        if self.cfg['block_sizes']:
+            assert type(self.cfg['block_sizes']) is list and all(
+                type(bs) is int for bs in self.cfg['block_sizes']
             )
-            self.block_sizes = self.cfg["block_sizes"]
+            self.block_sizes = self.cfg['block_sizes']
             self.nblocks = len(self.block_sizes)
         else:
-            assert type(self.cfg["nblocks"]) is int and self.cfg["nblocks"] > 0
-            self.nblocks = self.cfg["nblocks"]
+            assert type(self.cfg['nblocks']) is int and self.cfg['nblocks'] > 0
+            self.nblocks = self.cfg['nblocks']
             self.block_sizes = self.calc_block_sizes()
 
         assert sum(self.block_sizes) == self.ndims, (
@@ -122,16 +122,16 @@ class DiBB:
             + f"dimensions with {self.ndims} parameters)"
         )
 
-        if self.verbose and self.cfg["nblocks"] == 1:
+        if self.verbose and self.cfg['nblocks'] == 1:
             print(
                 "\nWARNING: instantiating DiBB with a single block. This is essentially the same as running the optimizer directly, while providing parallel fitness evaluation. You can pass parameter `nblocks` as a number (automatically partitioning your parameters set) or parameter `block_sizes` as an explicit list of sizes for each block."
             )
 
         # Fitness evaluators and aggregator
-        self.nfes = self.cfg["nfitness_evaluators"]
-        assert callable(self.cfg["fit_aggregator"])  # no need for remote eval here
-        self.fit_aggregator = self.cfg["fit_aggregator"]
-        self.parallel_eval = self.cfg["parallel_eval"]
+        self.nfes = self.cfg['nfitness_evaluators']
+        assert callable(self.cfg['fit_aggregator'])  # no need for remote eval here
+        self.fit_aggregator = self.cfg['fit_aggregator']
+        self.parallel_eval = self.cfg['parallel_eval']
 
         if self.parallel_eval and self.nfes > 0:
             print("INFO: Deactivating parallel evaluation because number of FEs > 0")
@@ -140,7 +140,7 @@ class DiBB:
         # If a Ray instance is already initialized, use it (run on cluster)
         # Else, initialize Ray for a local run, with config from `defaults`
         if ray.is_initialized():
-            ip_addresses = [node["NodeManagerAddress"] for node in ray.nodes()]
+            ip_addresses = [node['NodeManagerAddress'] for node in ray.nodes()]
             if len(ip_addresses) == 1:
                 # Local mode
                 self.available_machines = None
@@ -159,11 +159,11 @@ class DiBB:
                 print(
                     "\nWARNING: launching DiBB locally (no cluster). To distribute the BlockWorkers to multiple machines, see file `ray_cluster_config.yaml`."
                 )
-            ray.init(**self.cfg["ray_config"])
+            ray.init(**self.cfg['ray_config'])
 
         # This `dibb_id` allows for launching multipls DiBBs on the same machine
         posix_time = datetime.datetime.now().timestamp()
-        self.dibb_id = str(posix_time).strip(".")  # pseudo-random
+        self.dibb_id = str(posix_time).strip('.')  # pseudo-random
 
         # These will be initialized / assigned by `reset`
         self.fit_fn = None
@@ -226,7 +226,7 @@ class DiBB:
             self.ntrials_per_ind = ntrials_per_ind
 
         # Handle hooks
-        allowed_hooks = ["BlockWorker", "FitnessEvaluator"]
+        allowed_hooks = ['BlockWorker', 'FitnessEvaluator']
         # the default value `False` is used to detect a request for "no change"
         if hooks is not False:
             # `None` is used to request a reset: skip validation
@@ -243,7 +243,7 @@ class DiBB:
             self.hooks = hooks
 
         # Handle stopping conditions
-        allowed_stop_cond = ["ngens", "nevals", "trg_fit"]
+        allowed_stop_cond = ['ngens', 'nevals', 'trg_fit']
         # the default value `False` is used to detect a request for "no change"
         if stopping_conditions is not False:
             # `None` is used to request a reset: skip validation
@@ -270,13 +270,13 @@ class DiBB:
         ray.get(
             self.workers_comm.reset.remote(
                 {
-                    "running": [False] * self.nblocks,  # workers=>dibb
-                    "terminate": False,  # dibb=>workers
-                    "ngens": [0] * self.nblocks,
-                    "nevals": [0] * self.nblocks,
-                    "best": {
-                        "fit": float("inf") if self.minim_task else float("-inf"),
-                        "ind": None,
+                    'running': [False] * self.nblocks,  # workers=>dibb
+                    'terminate': False,  # dibb=>workers
+                    'ngens': [0] * self.nblocks,
+                    'nevals': [0] * self.nblocks,
+                    'best': {
+                        'fit': float('inf') if self.minim_task else float('-inf'),
+                        'ind': None,
                     },
                 }
             )
@@ -314,24 +314,24 @@ class DiBB:
 
             # Construct the parameter options to pass to Ray and BW respectively
             ray_opts = {
-                "name": f"dibb_{self.dibb_id}_block_worker_{block_id:03}",
-                "resources": {"DedicatedMachine": 1},
+                'name': f"dibb_{self.dibb_id}_block_worker_{block_id:03}",
+                'resources': {'DedicatedMachine': 1},
             }
             bw_opts = {
                 # ID of DiBB is used for the names of the actors (including FEs)
-                "dibb_id": self.dibb_id,
+                'dibb_id': self.dibb_id,
                 # ID of the worker (and index of corresponding block)
-                "block_id": block_id,
+                'block_id': block_id,
                 # Shared mean for all blocks (TODO refactor name)
-                "remote_mean": self.remote_mean,
+                'remote_mean': self.remote_mean,
                 # BlockWorkers communication dict
-                "comm": self.workers_comm,
+                'comm': self.workers_comm,
                 # Machine on which to run the BW (and its FEs)
-                "machine": ip,
+                'machine': ip,
                 # Whether the evaluation on the BWs should be parallel (vs sequential)
-                "parallel_eval": self.parallel_eval,
+                'parallel_eval': self.parallel_eval,
                 # number FEs per block ("auto" for auto)
-                "nfitness_evaluators": self.nfes,
+                'nfitness_evaluators': self.nfes,
             }
 
             # Instantiate the block workers
@@ -357,7 +357,7 @@ class DiBB:
             self.print_interval = print_interval
 
         # Launch computation on all block workers
-        self.workers_comm.set.remote("terminate", val=False)
+        self.workers_comm.set.remote('terminate', val=False)
         self.run_start_time = int(datetime.datetime.now().timestamp())
         # `ngens` and `nevals` are used to increment the BW run budget (e.g. resume run)
         rets = [bw.run.remote(ngens, nevals, fit_fn) for bw in self.block_workers]
@@ -373,7 +373,7 @@ class DiBB:
                 break
 
         # Kindly ask workers to terminate (async, wait for clean break)
-        self.workers_comm.set.remote("terminate", val=True)
+        self.workers_comm.set.remote('terminate', val=True)
         if self.verbose:
             print("\nTermination command sent to workers")
         ray.wait(rets, num_returns=len(rets))
@@ -419,7 +419,7 @@ class DiBB:
         return self.optimize(ngens=ngens, **kwargs)
 
     def any_worker_running(self):
-        return ray.get(self.workers_comm.get.remote("running", apply_fn=np.any))
+        return ray.get(self.workers_comm.get.remote('running', apply_fn=np.any))
 
     @property
     def mean(self):  # TODO: refactor better names all around "remote_mean"
@@ -427,11 +427,11 @@ class DiBB:
 
     @property
     def best_ind(self):
-        return ray.get(self.workers_comm.get.remote("best", "ind"))
+        return ray.get(self.workers_comm.get.remote('best', 'ind'))
 
     @property
     def best_fit(self):
-        return ray.get(self.workers_comm.get.remote("best", "fit"))
+        return ray.get(self.workers_comm.get.remote('best', 'fit'))
 
     @property
     def comm_dict(self):
@@ -440,9 +440,9 @@ class DiBB:
     @property
     def result(self):
         return {
-            "mean": self.mean,
-            "best_ind": self.best_ind,
-            "best_fit": self.best_fit,
+            'mean': self.mean,
+            'best_ind': self.best_ind,
+            'best_fit': self.best_fit,
         }
 
     # DEBUG

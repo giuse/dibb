@@ -72,7 +72,9 @@ known-first-party = ["dibb"]
 lines-after-imports = 2
 
 [tool.ruff.format]
-quote-style = "double"
+# Double quotes for natural-language strings; single quotes for symbolic/identifier-like literals
+# (dict keys, protocol field names, optimizer tokens, etc.). Ruff cannot enforce both; use preserve.
+quote-style = "preserve"
 indent-style = "space"
 skip-magic-trailing-comma = false
 line-ending = "auto"
