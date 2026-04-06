@@ -143,9 +143,6 @@ class DiBB:
             ip_addresses = [node["NodeManagerAddress"] for node in ray.nodes()]
             if len(ip_addresses) == 1:
                 # Local mode
-                assert ip_addresses[0] == "127.0.0.1", (
-                    "Unexpected error: Running on a single machine which is not 127.0.0.1"
-                )
                 self.available_machines = None
                 if self.verbose:
                     print(
