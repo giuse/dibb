@@ -1,8 +1,9 @@
 # IMPORTANT: remember to register new wrappers in `__init__.py`
 
 # pip install cma -- https://pypi.org/project/cma
-# Silence CMA warnings
 import pickle
+
+# Silence CMA warnings
 from sys import warnoptions
 
 from cma import CMAEvolutionStrategy
