@@ -320,6 +320,10 @@ class BlockWorker:
             if self.verbose:
                 print(f"Resuming block {self.block_id}")
         return done
+    
+    def __repr__(self):
+        """Customized prefix for Ray actor logs"""
+        return f"BlockWorker [block_id={self.block_id}]"
 
     # DEBUG
     # The BW is a Ray actor, we need `ray.get()` to access its instance variables
