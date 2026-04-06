@@ -118,7 +118,7 @@ class DiBB:
 
         assert sum(self.block_sizes) == self.ndims, (
             "Sum of block sizes must sum up to number of dimensions "
-            + f"(tried {len(self.blocks)} blocks totaling {sum(self.blocks)} "
+            + f"(tried {len(self.block_sizes)} blocks totaling {sum(self.block_sizes)} "
             + f"dimensions with {self.ndims} parameters)"
         )
 
