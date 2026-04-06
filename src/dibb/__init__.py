@@ -8,11 +8,11 @@ options = defaults = DiBB.defaults  # Syntactic sugar
 def fmin(fit_fn, init_ind, ngens=None, nevals=None, trg_fit=None):
     stopping_conditions = {}
     if ngens is not None:
-        stopping_conditions["ngens"] = ngens
+        stopping_conditions['ngens'] = ngens
     if nevals is not None:
-        stopping_conditions["nevals"] = nevals
+        stopping_conditions['nevals'] = nevals
     if trg_fit is not None:
-        stopping_conditions["trg_fit"] = trg_fit
+        stopping_conditions['trg_fit'] = trg_fit
 
     # If no stopping conditions are given, it is up to the optimizer to decide when to stop.
     stopping_conditions = stopping_conditions or None
