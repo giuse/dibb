@@ -11,6 +11,7 @@ repos:
     hooks:
       # Lint only; fixes are applied manually to keep commits predictable
       - id: ruff
-      # Run manually to avoid unwanted formatting changes
+      # Run manually to avoid unwanted formatting changes:
+      # pre-commit run ruff-format --hook-stage manual --all-files
       - id: ruff-format
         stages: [manual]
