@@ -8,7 +8,7 @@ DiBB generates and runs a Partially-Separable, parallelized and distributed vers
 
 ```bash
 # also installs CMA-ES, a solid choice for the underlying BBO
-pip install dibb[cma]`
+pip install dibb[cma]
 ```
 
 ```python
